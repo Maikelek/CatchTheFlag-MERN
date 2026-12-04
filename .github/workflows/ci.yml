@@ -84,7 +84,11 @@ jobs:
         run: docker build -f backend/Dockerfile -t ctf-backend .
       - name: Build frontend image
         run: docker build -f frontend/Dockerfile -t ctf-frontend .
-      - name: Validate compose file
+      - name: Validate compose files
+        env:
+          DB_PASSWORD: ci-placeholder
+          DB_ROOT_PASSWORD: ci-placeholder
+          SESSION_SECRET: ci-placeholder-ci-placeholder-ci-placeholder
         run: |
-          cp .env.example .env
-          docker compose config --quiet
+          docker compose --env-file .env.example config --quiet
+          docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.dev.yml config --quiet
