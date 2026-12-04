@@ -1,0 +1,36 @@
+{
+  "name": "catch-the-flag",
+  "private": true,
+  "type": "module",
+  "description": "Catch The Flag – CTF game (MariaDB, Express, React, Node)",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "npm run build -w frontend"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "overrides": {
+    "express-mysql-session": {
+      "mysql2": "^3.26.1"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.57.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
+  }
+}

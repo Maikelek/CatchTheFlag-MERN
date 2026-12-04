@@ -1,0 +1,6 @@
+Subject: The e-mail of your {{appName}} account was changed
+Hi {{name}},
+
+the e-mail address of your account was changed to {{newEmail}}. If this was not you, contact the administrator.
+
+{{appName}}

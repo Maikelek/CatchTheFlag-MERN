@@ -1,0 +1,13 @@
+{
+  "name": "@ctf/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Validation schemas and constants shared by backend and frontend",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  }
+}

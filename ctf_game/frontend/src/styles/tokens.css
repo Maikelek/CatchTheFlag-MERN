@@ -1,0 +1,66 @@
+/* Design tokens – the only place where colours, spacing, radii and fonts are defined. */
+:root {
+  --bg: #07080b;
+  --surface: rgba(14, 16, 22, 0.72);
+  --surface-strong: rgba(14, 16, 22, 0.9);
+  --surface-solid: #12151d;
+  --surface-hover: #1a1e29;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  --text: #eef1f6;
+  --text-muted: #a7afbd; /* 7.9:1 on --surface-solid */
+  --on-accent: #001317;
+
+  --accent: #22d3ee;
+  --accent-strong: #06b6d4;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --danger: #fb7185;
+  --danger-strong: #be123c;
+  --danger-soft: rgba(244, 63, 94, 0.16);
+  --success: #4ade80;
+  --success-soft: rgba(34, 197, 94, 0.16);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+
+  /* category / difficulty badges */
+  --cat-web: #60a5fa;
+  --cat-social: #f472b6;
+  --cat-crypto: #c084fc;
+  --cat-forensics: #fbbf24;
+  --cat-malware: #f87171;
+  --diff-easy: #4ade80;
+  --diff-medium: #fbbf24;
+  --diff-hard: #fb7185;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --blur: blur(18px) saturate(140%);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration: 0.2s;
+
+  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+
+  --content-width: 1100px;
+  --header-height: 64px;
+
+  color-scheme: dark;
+}

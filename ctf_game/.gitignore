@@ -1,3 +1,20 @@
-frontend/node_modules
-backend/node_modules
-backend/.env
+node_modules/
+frontend/dist/
+coverage/
+
+# Runtime data
+backend/uploads/
+.test-uploads/
+.e2e-uploads/
+*.log
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Secrets
+.env
+.env.*
+!.env.example
+backups/

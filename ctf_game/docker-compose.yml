@@ -1,0 +1,104 @@
+# Production-like stack. Only nginx (frontend) is published; the backend and the database are internal.
+#   cp .env.example .env   # fill in the secrets
+#   docker compose up -d --build
+# Local development with exposed ports and Mailpit: see docker-compose.dev.yml.
+
+x-db-name: &db-name ${DB_NAME:-catch_the_flag_game}
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: *db-name
+      MARIADB_USER: ctf
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in ctf_game/.env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in ctf_game/.env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 1245
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DB_HOST: db
+      DB_USER: ctf
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: *db-name
+      # Migrations run on every start (idempotent, serialized with a DB lock). Back up before upgrading!
+      RUN_MIGRATIONS: "true"
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in ctf_game/.env (at least 32 characters)}
+      # Behind nginx: trust one proxy hop for the client IP (rate limits) and the HTTPS flag.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      # Set to true when the site is served over HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      APP_NAME: ${APP_NAME:-Catch The Flag}
+      # Old .env files used FRONTEND_URL / FRONTEND_PORT / EMAIL_ADDRESS / EMAIL_PASSWORD – still honoured.
+      APP_URL: ${APP_URL:-${FRONTEND_URL:-http://localhost:3000}}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Admin}
+      EMAIL_VERIFICATION: ${EMAIL_VERIFICATION:-true}
+      MAIL_DISABLED: ${MAIL_DISABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-${EMAIL_ADDRESS:-}}
+      SMTP_PASS: ${SMTP_PASS:-${EMAIL_PASSWORD:-}}
+      EMAIL_ADDRESS: ${EMAIL_ADDRESS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      UPLOAD_DIR: uploads
+      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-20}
+    volumes:
+      - uploads:/app/backend/uploads
+    # No "ports": the API is reachable only through nginx.
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_UPSTREAM: backend:1245
+      # A little above UPLOAD_MAX_MB for the multipart overhead.
+      CLIENT_MAX_BODY_SIZE: ${CLIENT_MAX_BODY_SIZE:-25m}
+    ports:
+      - "${HTTP_PORT:-${FRONTEND_PORT:-3000}}:80"
+
+  backup:
+    image: mariadb:11.4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    environment:
+      DB_HOST: db
+      DB_NAME: *db-name
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./scripts/backup.sh:/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+
+volumes:
+  db_data:
+  uploads:

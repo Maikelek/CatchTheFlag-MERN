@@ -1,0 +1,6 @@
+Subject: Your {{appName}} account was removed
+Hi {{name}},
+
+an administrator removed your account, so you can no longer sign in to {{appName}}. If you think this is a mistake, reply to this e-mail.
+
+{{appName}}

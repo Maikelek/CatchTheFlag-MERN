@@ -1,0 +1,18 @@
+# Build context is ctf_game/ (npm workspaces need the root package.json and lockfile).
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+frontend/dist
+backend/uploads
+backend/test
+backend/vitest.config.mjs
+frontend/src/**/*.test.*
+frontend/src/test
+.test-uploads
+.e2e-uploads
+e2e
+playwright-report
+test-results
+coverage
+*.log

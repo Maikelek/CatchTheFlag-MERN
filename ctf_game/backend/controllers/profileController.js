@@ -1,89 +1,63 @@
-const db = require("../db");
-const bcrypt = require("bcryptjs");
-const emailSender = require("../mailer"); 
+import bcrypt from "bcryptjs";
+import { profileSchema } from "@ctf/shared";
+import { env } from "../config/env.js";
+import { query } from "../db.js";
+import { AppError, conflict, parse, wrap } from "../lib/errors.js";
+import { appLink, sendMail } from "../lib/mailer.js";
+import { issueToken } from "../lib/tokens.js";
+import { BCRYPT_ROUNDS, publicUser } from "./authController.js";
 
-const getPoints = (req, res) => { 
-  const email = req.body.email;
-  const q = "SELECT points FROM users WHERE `email`= ?";
+export const getProfile = wrap(async (req, res) => {
+  const [s] = await query("SELECT score, solved_count FROM v_user_scores WHERE user_id = ?", [req.user.id]);
+  res.json({ user: publicUser(req.user), score: s.score, solvedCount: s.solved_count });
+});
 
+export const updateProfile = wrap(async (req, res) => {
+  const id = req.user.id;
+  const { name, email, pass, currentPass } = parse(profileSchema, req.body);
+  const [current] = await query("SELECT email, password, session_version FROM users WHERE id = ?", [id]);
 
-  db.query(q, [email], (err, data) => {
-    if (err) return res.send(err);
-    return res.json(data);
-  });
-};
+  const changingPassword = Boolean(pass);
+  const emailChanged = email.toLowerCase() !== String(current.email).toLowerCase();
 
-const editUser =  async (req, res)  => { 
-  const id = req.body.user.id;
-  const email = req.body.user.email;
-  const name = req.body.user.name;
-  const pass = req.body.user.pass;
-  const passRep = req.body.user.passRep;
-
-  const emailRegex = /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
-
-  if ( !name ) {return res.json({ message: "You must have a nick!" });}
-  if ( !email ) {return res.json({ message: "You must have an email!" });}
-
-
-  if((email && name) && (!pass && !passRep)) {
-
-    if ( name.length > 25 ) {return res.json({ message: "Name cannot be longer than 25 characters !" });}
-    else if (!emailRegex.test(email)) {return res.json({ message: "Wrong email format !" })}
-    else {
-      const q = "UPDATE users SET `name`= ?, `email`= ? WHERE `id`= ? ";
-      db.query(q, [name,email,id], (err, data) => {
-        if (err) return res.send(err);
-
-        emailSender(email, 'You have updated your profile', `Your profile was updated ${name}!\n\nAdmin and Developer of HackTheMaturita`);
-        let random = Math.floor(Math.random() * 15)
-        if ( random <= 5 ) {
-            return res.json({ messageGreen: "Changes will take effect after logging in"  });
-        }  else if ( random <= 10 ) {
-            return res.json({ messageGreen: "You will see changes after logging out"  });
-        } else if ( random <= 15 ) {
-            return res.json({ messageGreen: "Log out to see the current changes"  });
-        }
-      });
-    } 
-  }
-
-  if (pass || passRep) {
-
-    if (pass == passRep) {
-
-      if ( pass.length < 7) {return res.json({ message: "Password must have 7+ chars" });} 
-
-      let hashedPassword = await bcrypt.hash(passRep, 8);
-      const q = "UPDATE users SET `name`= ?, `email`= ?, `password`= ? WHERE `id`= ? ";
-
-      db.query(q, [name,email,hashedPassword,id], (err, data) => {
-        if (err) return res.send(err);
-
-        let random = Math.floor(Math.random() * 15)
-        if ( random <= 5 ) {
-            return res.json({ messageGreen: "Changes will take effect after logging in"  });
-        }  else if ( random <= 10 ) {
-            return res.json({ messageGreen: "You will see changes after logging out"  });
-        } else if ( random <= 15 ) {
-            return res.json({ messageGreen: "Log out to see the current changes"  });
-        }
+  if (changingPassword || emailChanged) {
+    if (!currentPass) {
+      throw new AppError(422, "CURRENT_PASSWORD_REQUIRED", "Enter your current password to change e-mail or password", {
+        field: "currentPass",
       });
     }
-
-    else if (!pass || !passRep) {
-      return res.json({ message: "You must repeat the password !"  });
-    }
-
-    else{
-      return res.json({message: "Passwords are not matching !"});
+    if (!(await bcrypt.compare(currentPass, current.password))) {
+      throw new AppError(422, "CURRENT_PASSWORD_WRONG", "Current password is not correct", { field: "currentPass" });
     }
   }
 
-};
+  const sets = ["name = ?", "email = ?"];
+  const params = [name, email];
+  if (changingPassword) {
+    sets.push("password = ?", "session_version = session_version + 1", "must_change_password = 0");
+    params.push(await bcrypt.hash(pass, BCRYPT_ROUNDS));
+  }
+  if (emailChanged && env.EMAIL_VERIFICATION) sets.push("email_verified_at = NULL");
 
-module.exports = {
-    getPoints,
-    editUser
-};
-  
+  try {
+    await query(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") throw conflict("EMAIL_TAKEN", "This e-mail is already used", { field: "email" });
+    throw err;
+  }
+
+  // A password change signs out every other session; this one stays valid.
+  if (changingPassword) {
+    req.session.user = { id, sv: current.session_version + 1 };
+    sendMail(email, "password-changed", { name });
+  }
+  if (emailChanged) {
+    sendMail(current.email, "email-changed", { name, newEmail: email });
+    if (env.EMAIL_VERIFICATION) {
+      const token = await issueToken(id, "verify_email");
+      sendMail(email, "verify-email", { name, link: appLink("/verify-email", { token }) });
+    }
+  }
+
+  res.json({ user: publicUser({ ...req.user, name, email, mustChangePassword: changingPassword ? false : req.user.mustChangePassword }) });
+});

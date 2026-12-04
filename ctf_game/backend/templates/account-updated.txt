@@ -1,0 +1,6 @@
+Subject: Your {{appName}} account was changed by an administrator
+Hi {{name}},
+
+an administrator changed your account: {{changes}}. If you have questions, reply to this e-mail.
+
+{{appName}}

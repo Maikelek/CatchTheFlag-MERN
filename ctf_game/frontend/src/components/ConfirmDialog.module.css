@@ -1,0 +1,24 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.dialog {
+  width: min(460px, 100%);
+  display: grid;
+  gap: var(--space-4);
+  background: var(--surface-strong);
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+.actions {
+  justify-content: flex-end;
+}

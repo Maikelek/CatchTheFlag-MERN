@@ -1,0 +1,32 @@
+# Development additions: exposed DB/API ports, demo data and Mailpit for e-mails.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Mailpit UI: http://localhost:8025
+# (Kept as a separate file on purpose: a docker-compose.override.yml would be applied
+#  automatically, also on a server where someone just runs "docker compose up".)
+
+services:
+  db:
+    ports:
+      - "${DB_PORT_HOST:-3306}:3306"
+
+  backend:
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+      SEED_DEMO_DATA: "true"
+      COOKIE_SECURE: "false"
+      MAIL_DISABLED: "false"
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      MAIL_FROM: "Catch The Flag <noreply@ctf.localhost>"
+    ports:
+      - "${BACKEND_PORT:-1245}:1245"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"

@@ -1,0 +1,34 @@
+.home {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 820px;
+}
+
+.title {
+  font-family: var(--mono);
+  font-size: var(--text-2xl);
+  color: var(--accent);
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 0.12em solid var(--accent);
+  width: fit-content;
+  animation:
+    typing 1.6s steps(8, end),
+    caret 0.8s step-end infinite;
+}
+
+.subtitle {
+  font-size: var(--text-lg);
+}
+
+@keyframes typing {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes caret {
+  50% {
+    border-color: transparent;
+  }
+}

@@ -1,0 +1,6 @@
+Subject: Welcome to {{appName}}
+Hi {{name}},
+
+your account is ready. We hope you will learn something new and have fun!
+
+{{appName}}

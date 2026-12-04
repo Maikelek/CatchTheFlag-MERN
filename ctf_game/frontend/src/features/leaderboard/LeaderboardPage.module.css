@@ -1,0 +1,42 @@
+.trophy {
+  color: var(--warning);
+}
+
+.rank {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.top1 .rank {
+  background: #facc15;
+  color: #1a1400;
+  border-color: #facc15;
+}
+
+.top2 .rank {
+  background: #cbd5e1;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.top3 .rank {
+  background: #d97706;
+  color: #1a0d00;
+  border-color: #d97706;
+}
+
+.score {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.blood {
+  color: var(--danger);
+}

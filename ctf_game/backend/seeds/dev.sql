@@ -1,0 +1,52 @@
+-- Demo levels for local development (loaded only into an empty database when SEED_DEMO_DATA=true).
+-- The admin account is created from ADMIN_EMAIL / ADMIN_PASSWORD, not from this file.
+
+INSERT INTO levels (title, description, hint, points, flag, category, difficulty, sort_order, is_published, flag_case_sensitive) VALUES
+('Beginning',
+ 'Welcome! Flags look like `/lX-something\\`. This tutorial one is given for free: `/l1-hello\\` – type it below and send it.',
+ 'Copy the text between the backticks exactly, including both slashes.', 5, '/l1-hello\\', 'web', 'easy', 1, 1, 1),
+('Encoding',
+ 'Somebody left this message on a forum:\n\n`L2wyLWJhc2U2NGlzbm90ZW5jcnlwdGlvblw=`\n\nDecode it.',
+ 'The alphabet has 64 characters and the string often ends with `=`.', 15, '/l2-base64isnotencryption\\', 'crypto', 'easy', 2, 1, 1),
+('Caesar',
+ 'Classic one: `/y3-pnrfne\\`. The number in the flag tells you which level this is.',
+ 'Rotate the letters by 13.', 10, '/l3-caesar\\', 'crypto', 'easy', 3, 1, 0),
+('Who is it?',
+ 'A profile picture was posted with the caption "guess where I am". Photos often carry more than pixels.',
+ 'Look at the EXIF metadata of the image.', 15, '/l4-exifleaks\\', 'social', 'medium', 4, 1, 1),
+('Linux',
+ 'Which command prints the current working directory? The flag is `/l5-<command>\\`.',
+ 'Three letters.', 5, '/l5-pwd\\', 'forensics', 'easy', 5, 1, 1);
+
+-- More practice levels (solutions are verified by the script that generated them).
+INSERT INTO levels (title, description, hint, points, hint_penalty, flag, category, difficulty, sort_order, is_published, flag_case_sensitive) VALUES
+('Hexdump',
+ 'A programmer printed a secret as bytes:\n\n`2f 6c 36 2d 68 65 78 69 73 6a 75 73 74 6e 75 6d 62 65 72 73 5c`\n\nTurn the bytes back into text.',
+ 'Every pair of characters is one byte in base 16. Look up an ASCII table or use CyberChef (From Hex).', 10, 0, '/l6-hexisjustnumbers\\', 'crypto', 'easy', 6, 1, 1),
+('Radio',
+ 'An old radio keeps beeping the same message:\n\n`-.. --- - ... .- -. -.. -.. .- ... .... . ...`\n\nThe flag is `/l7-<message>\\` (letters only, case does not matter).',
+ 'Samuel Morse would know.', 10, 0, '/l7-dotsanddashes\\', 'crypto', 'easy', 7, 1, 0),
+('Vigenère',
+ 'This one is encrypted with a key – a word that you have been hunting the whole game.\n\n`xbugwpolylbrjd`\n\nThe flag is `/l8-<plaintext>\\`.',
+ 'The cipher is Vigenère and the key is `flag`.', 20, 5, '/l8-squareoftables\\', 'crypto', 'medium', 8, 1, 0),
+('Teapot',
+ 'Web servers answer with status codes: `200` means OK, `404` means not found.\n\nWhich status code does a server return when it refuses to brew coffee because it is a **teapot**?\n\nThe flag is `/l9-<code>\\`.',
+ 'It was an April Fools\' joke in RFC 2324 – and it is still in many frameworks.', 5, 0, '/l9-418\\', 'web', 'easy', 9, 1, 1),
+('Token',
+ 'After logging in to a web shop, the browser stored this token:\n\n```\neyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMzM3IiwibmFtZSI6Imd1ZXN0Iiwicm9sZSI6InBsYXllciIsInNlY3JldCI6Ii9sMTAtand0aXNub3RlbmNyeXB0ZWRcXCJ9.0phcGGrngaJcwp45k3m8yb5JeOialdNTTGfdg5aDTa0\n```\n\nThe developers think nobody can read it. Prove them wrong.',
+ 'It is a JWT. The three parts are separated by dots and the middle one is just base64url-encoded JSON.', 15, 0, '/l10-jwtisnotencrypted\\', 'web', 'medium', 10, 1, 1),
+('Phishing',
+ 'Your grandma received this e-mail and wants to click the button:\n\n> **From:** PayPal Security &lt;service@paypa1-security.com&gt;  \n> **Subject:** Your account has been limited!\n>\n> Dear customer, we noticed unusual activity. Confirm your identity within **24 hours** or your account will be closed.\n>\n> [ Confirm now ]\n\nWhich domain gives the scam away? The flag is `/l11-<domain>\\`.',
+ 'Read the sender address letter by letter. Is that an `l` or a `1`?', 10, 0, '/l11-paypa1-security.com\\', 'social', 'easy', 11, 1, 0),
+('Magic bytes',
+ 'A file was found on a USB stick without any extension. Its first bytes are:\n\n`89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52`\n\nWhat type of file is it? The flag is `/l12-<extension>\\` (e.g. `/l12-zip\\`).',
+ 'Files start with a signature called *magic bytes*. Look at bytes 2–4 as ASCII.', 10, 0, '/l12-png\\', 'forensics', 'easy', 12, 1, 0),
+('Leaked hash',
+ 'A database of a small forum leaked. The admin\'s password is stored like this:\n\n`0571749e2ac330a7455809c6b0e7af90`\n\nFind the password. The flag is `/l13-<password>\\`.',
+ 'It is an unsalted MD5 hash of a very common password. Try an online hash lookup such as CrackStation.', 20, 5, '/l13-sunshine\\', 'forensics', 'medium', 13, 1, 0),
+('Suspicious script',
+ 'An antivirus caught this command in a scheduled task. **Do not run it** – analyse it instead.\n\n```\npowershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAC8AbAAxADQALQBuAGUAdgBlAHIAcgB1AG4AZQBuAGMAbwBkAGUAZABjAG8AbQBtAGEAbgBkAHMAXAAnAA==\n```\n\nWhat does it do? The flag is inside.',
+ '`-EncodedCommand` is base64 of **UTF-16LE** text. In CyberChef: From Base64 → Decode text (UTF-16LE).', 30, 10, '/l14-neverrunencodedcommands\\', 'malware', 'hard', 14, 1, 1),
+('XOR',
+ 'Each byte of the flag was XORed with the same secret byte:\n\n`05461b1f075245585d435e4245444f48535e4f76`\n\nYou know how every flag starts…',
+ 'There are only 256 possible keys. XOR the first byte with `/` (0x2f) and you have the key.', 30, 10, '/l15-xorwithonebyte\\', 'crypto', 'hard', 15, 1, 1);

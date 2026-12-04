@@ -1,0 +1,78 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.filters .field {
+  min-width: 180px;
+}
+
+.groupTitle {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.level {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "icon name badge"
+    "icon meta meta";
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+}
+
+.level:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.solved {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.icon {
+  grid-area: icon;
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+
+.solved .icon {
+  color: var(--success);
+}
+
+.name {
+  grid-area: name;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  grid-area: meta;
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-family: var(--mono);
+}

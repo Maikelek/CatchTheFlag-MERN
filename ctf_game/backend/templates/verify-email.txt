@@ -1,0 +1,10 @@
+Subject: Confirm your e-mail for {{appName}}
+Hi {{name}},
+
+welcome to {{appName}}! Please confirm your e-mail address by opening this link:
+
+{{link}}
+
+The link is valid for 24 hours. If you did not create an account, you can ignore this e-mail.
+
+{{appName}}

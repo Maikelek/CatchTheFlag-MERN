@@ -1,0 +1,8 @@
+Subject: An administrator created a {{appName}} account for you
+Hi {{name}},
+
+an administrator created an account for you on {{appName}} ({{appUrl}}). Sign in with this e-mail address and the password you received from them, then change it in your profile.
+
+If you did not expect this, please reply to this e-mail.
+
+{{appName}}

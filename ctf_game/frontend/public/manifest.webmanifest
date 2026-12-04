@@ -1,0 +1,10 @@
+{
+  "name": "Catch The Flag",
+  "short_name": "CTF",
+  "description": "A capture-the-flag game for students",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#07080b",
+  "background_color": "#07080b",
+  "icons": [{ "src": "/favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
