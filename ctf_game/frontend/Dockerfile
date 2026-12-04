@@ -12,7 +12,7 @@ COPY shared/ shared/
 COPY frontend/ frontend/
 RUN npm run build -w frontend
 
-FROM nginx:1.29-alpine
+FROM nginx:1.31-alpine
 # The API is proxied by nginx, so the browser talks to one origin (no CORS, SameSite cookies work).
 ENV BACKEND_UPSTREAM=backend:1245 \
     CLIENT_MAX_BODY_SIZE=25m
